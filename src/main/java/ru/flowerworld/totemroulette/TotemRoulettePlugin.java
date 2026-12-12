@@ -14,7 +14,8 @@ import org.bukkit.inventory.meta.*;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
-import org.joml.*;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 import java.util.*;
 import java.util.regex.*;
 
@@ -93,7 +94,7 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
         if (w == null) return;
         List<BlockDisplay> ds = new ArrayList<>();
         for (Vector3f o : offs) {
-            BlockDisplay d = (BlockDisplay) w.spawnEntity(loc.clone().add(o), EntityType.BLOCK_DISPLAY);
+            BlockDisplay d = (BlockDisplay) w.spawnEntity(loc.clone().add(o.x, o.y, o.z), EntityType.BLOCK_DISPLAY);
             d.setBlock(bd);
             d.setTeleportDuration(1);
             ds.add(d);
@@ -118,11 +119,11 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
                     return;
                 }
                 double pr = (double) tick / dur, y = h * pr;
-                float ang = (float) (pr * Math.PI * 2);
+                float ang = (float) (pr * java.lang.Math.PI * 2);
                 for (int i = 0; i < ds.size(); i++) {
                     Vector3f o = offs.get(i);
-                    float rx = (float) (o.x * Math.cos(ang) - o.z * Math.sin(ang));
-                    float rz = (float) (o.x * Math.sin(ang) + o.z * Math.cos(ang));
+                    float rx = (float) (o.x * java.lang.Math.cos(ang) - o.z * java.lang.Math.sin(ang));
+                    float rz = (float) (o.x * java.lang.Math.sin(ang) + o.z * java.lang.Math.cos(ang));
                     ds.get(i).teleport(loc.clone().add(0.5 + rx, y + o.y, 0.5 + rz));
                     ds.get(i).setTransformation(new Transformation(new Vector3f(-0.5f, 0f, -0.5f), new AxisAngle4f(-ang, 0f, 1f, 0f), new Vector3f(1f, 1f, 1f), new AxisAngle4f(0f, 0f, 1f, 0f)));
                 }
@@ -185,7 +186,7 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
     }
 
     private Prize pick() {
-        int tot = prizes.stream().mapToInt(p -> p.chance).sum(), r = new Random().nextInt(Math.max(1, tot)), cur = 0;
+        int tot = prizes.stream().mapToInt(p -> p.chance).sum(), r = new java.util.Random().nextInt(java.lang.Math.max(1, tot)), cur = 0;
         for (Prize p : prizes) if (r < (cur += p.chance)) return p;
         return prizes.get(0);
     }
@@ -199,4 +200,3 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
 
     private record Prize(int chance, boolean rare, ItemStack item, List<String> cmds) {}
 }
-
