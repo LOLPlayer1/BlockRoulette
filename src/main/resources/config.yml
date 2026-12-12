@@ -1,9 +1,9 @@
 settings:
+  cooldown-seconds: 300
   announce-rare: true
   lift-height: 5.0
   flight-ticks: 40
-  blacklisted-blocks: [DIRT, GRASS_BLOCK, COBBLESTONE, STONE, SAND, GRAVEL, OAK_PLANKS]
-  # Порядок донатов от самого низкого к самому высокому
+  blacklisted-blocks: []
   donate-order: [bunny, tiger, hydra, cobra, pegas, dragon, bull, dmoder, dadmin, downer]
 
 prizes:
