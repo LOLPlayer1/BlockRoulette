@@ -198,3 +198,6 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
 
     private record Prize(int chance, boolean rare, String group, String name, List<String> cmds) {}
 }
+
+    private record Prize(int chance, boolean rare, String group, String name, List<String> cmds) {}
+}
