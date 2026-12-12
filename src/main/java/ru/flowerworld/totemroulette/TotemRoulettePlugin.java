@@ -8,9 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.inventory.*;
-import org.bukkit.inventory.*;
-import org.bukkit.inventory.meta.*;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
@@ -21,7 +19,6 @@ import java.util.regex.*;
 
 public class TotemRoulettePlugin extends JavaPlugin implements Listener {
     private final List<Prize> prizes = new ArrayList<>();
-    private final Set<UUID> active = new HashSet<>();
     private static final Pattern HEX = Pattern.compile("&#([A-Fa-f0-9]{6})");
 
     @Override
@@ -38,18 +35,9 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
         for (String k : sec.getKeys(false)) {
             int ch = sec.getInt(k + ".chance", 10);
             boolean rare = sec.getBoolean(k + ".rare", false);
-            Material m = Material.matchMaterial(sec.getString(k + ".material", "STONE"));
-            if (m == null) m = Material.STONE;
-            ItemStack it = new ItemStack(m);
-            ItemMeta meta = it.getItemMeta();
-            if (meta != null) {
-                meta.setDisplayName(color(sec.getString(k + ".name", k)));
-                List<String> lore = new ArrayList<>();
-                for (String l : sec.getStringList(k + ".lore")) lore.add(color(l));
-                meta.setLore(lore);
-                it.setItemMeta(meta);
-            }
-            prizes.add(new Prize(ch, rare, it, sec.getStringList(k + ".commands")));
+            String group = sec.getString(k + ".donate-group", "");
+            String name = color(sec.getString(k + ".name", k));
+            prizes.add(new Prize(ch, rare, group, name, sec.getStringList(k + ".commands")));
         }
     }
 
@@ -114,7 +102,7 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
                     fm.addEffect(FireworkEffect.builder().withColor(Color.ORANGE, Color.YELLOW).with(FireworkEffect.Type.BALL_LARGE).build());
                     fw.setFireworkMeta(fm);
                     fw.detonate();
-                    if (p.isOnline()) openGui(p);
+                    if (p.isOnline()) spinTitle(p);
                     cancel();
                     return;
                 }
@@ -133,62 +121,72 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
         }.runTaskTimer(this, 0L, 1L);
     }
 
-    private void openGui(Player p) {
-        if (prizes.isEmpty()) return;
-        String title = color(getConfig().getString("settings.gui-title", "&#FBBD08&lРулетка FlowerWorld"));
-        Inventory inv = Bukkit.createInventory(null, 27, title);
-        ItemStack gl = new ItemStack(Material.BLACK_STAINED_GLASS_PANE), hp = new ItemStack(Material.HOPPER);
-        for (int i = 0; i < 27; i++) if (i < 9 || i > 17) inv.setItem(i, gl);
-        inv.setItem(4, hp);
-        inv.setItem(22, hp);
+    private List<Prize> getAvailablePrizes(Player p) {
+        List<String> order = getConfig().getStringList("settings.donate-order");
+        int playerRank = -1;
+        for (int i = 0; i < order.size(); i++) {
+            if (p.hasPermission("group." + order.get(i).toLowerCase())) {
+                playerRank = i;
+            }
+        }
+        List<Prize> available = new ArrayList<>();
+        for (Prize pr : prizes) {
+            if (pr.group == null || pr.group.isEmpty()) {
+                available.add(pr);
+            } else {
+                int prizeRank = order.indexOf(pr.group.toLowerCase());
+                if (prizeRank > playerRank) {
+                    available.add(pr);
+                }
+            }
+        }
+        return available.isEmpty() ? prizes : available;
+    }
 
-        List<Prize> tape = new ArrayList<>();
-        for (int i = 0; i < 45; i++) tape.add(pick());
-        active.add(p.getUniqueId());
-        p.openInventory(inv);
+    private void spinTitle(Player p) {
+        List<Prize> pool = getAvailablePrizes(p);
+        if (pool.isEmpty()) return;
 
         new BukkitRunnable() {
             int step = 0, dc = 0, cd = 1;
+            Prize current = pick(pool);
+
             @Override
             public void run() {
-                if (!p.isOnline()) { active.remove(p.getUniqueId()); cancel(); return; }
+                if (!p.isOnline()) { cancel(); return; }
                 if (++dc < cd) return;
                 dc = 0;
-                for (int s = 9; s <= 17; s++) inv.setItem(s, tape.get(step + s - 9).item);
-                p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.5f, 1.5f);
-                if (++step > 20) cd = 2;
-                if (step > 28) cd = 4;
-                if (step > 32) cd = 7;
-                if (step > 35) {
-                    Prize won = tape.get(39);
-                    active.remove(p.getUniqueId());
+
+                current = pick(pool);
+                p.sendTitle(current.name, color("&7mc.flowerworld.fun"), 0, 15, 5);
+                p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.5f);
+
+                if (++step > 18) cd = 2;
+                if (step > 25) cd = 4;
+                if (step > 29) cd = 7;
+
+                if (step > 32) {
+                    p.sendTitle(current.name, color("&#FBBD08Ваш выигрыш!"), 5, 50, 15);
                     p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
-                    for (String cmd : won.cmds) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", p.getName()));
-                    String pn = won.item.getItemMeta().getDisplayName();
-                    p.sendMessage(color("&#FBBD08&lFlowerWorld &8» &fВы выиграли: " + pn));
-                    if (won.rare && getConfig().getBoolean("settings.announce-rare", true))
-                        Bukkit.broadcastMessage(color("&#FBBD08&lFlowerWorld &8» &fИгрок &#FBBD08" + p.getName() + " &fвыбил " + pn + " &fв рулетке! &7(mc.flowerworld.fun)"));
-                    Bukkit.getScheduler().runTaskLater(TotemRoulettePlugin.this, () -> { if (p.getOpenInventory().getTopInventory().equals(inv)) p.closeInventory(); }, 40L);
+                    for (String cmd : current.cmds) {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", p.getName()));
+                    }
+                    p.sendMessage(color("&#FBBD08&lFlowerWorld &8» &fВы выиграли: " + current.name));
+                    if (current.rare && getConfig().getBoolean("settings.announce-rare", true)) {
+                        Bukkit.broadcastMessage(color("&#FBBD08&lFlowerWorld &8» &fИгрок &#FBBD08" + p.getName() + " &fвыбил " + current.name + " &fв рулетке! &7(mc.flowerworld.fun)"));
+                    }
                     cancel();
                 }
             }
         }.runTaskTimer(this, 0L, 1L);
     }
 
-    @EventHandler
-    public void onClick(InventoryClickEvent e) {
-        if (active.contains(e.getWhoClicked().getUniqueId()) || e.getView().getTitle().equals(color(getConfig().getString("settings.gui-title", "")))) e.setCancelled(true);
-    }
-
-    @EventHandler
-    public void onDrag(InventoryDragEvent e) {
-        if (e.getView().getTitle().equals(color(getConfig().getString("settings.gui-title", "")))) e.setCancelled(true);
-    }
-
-    private Prize pick() {
-        int tot = prizes.stream().mapToInt(p -> p.chance).sum(), r = new java.util.Random().nextInt(java.lang.Math.max(1, tot)), cur = 0;
-        for (Prize p : prizes) if (r < (cur += p.chance)) return p;
-        return prizes.get(0);
+    private Prize pick(List<Prize> list) {
+        int tot = list.stream().mapToInt(pr -> pr.chance).sum();
+        int r = new java.util.Random().nextInt(java.lang.Math.max(1, tot));
+        int cur = 0;
+        for (Prize pr : list) if (r < (cur += pr.chance)) return pr;
+        return list.get(0);
     }
 
     private String color(String t) {
@@ -198,5 +196,5 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
         return ChatColor.translateAlternateColorCodes('&', m.appendTail(b).toString());
     }
 
-    private record Prize(int chance, boolean rare, ItemStack item, List<String> cmds) {}
+    private record Prize(int chance, boolean rare, String group, String name, List<String> cmds) {}
 }
