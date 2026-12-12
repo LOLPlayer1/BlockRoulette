@@ -19,6 +19,7 @@ import java.util.regex.*;
 
 public class TotemRoulettePlugin extends JavaPlugin implements Listener {
     private final List<Prize> prizes = new ArrayList<>();
+    private final Map<UUID, Long> cooldowns = new HashMap<>();
     private static final Pattern HEX = Pattern.compile("&#([A-Fa-f0-9]{6})");
 
     @Override
@@ -67,6 +68,22 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
             st.addAll(Arrays.asList(top, mid, base, base.getRelative(0, 0, -1), base.getRelative(0, 0, 1)));
         } else return;
 
+        Player p = e.getPlayer();
+        long cdSec = getConfig().getLong("settings.cooldown-seconds", 300);
+        if (cdSec > 0 && cooldowns.containsKey(p.getUniqueId())) {
+            long left = (cooldowns.get(p.getUniqueId()) + cdSec * 1000L) - System.currentTimeMillis();
+            if (left > 0) {
+                long sec = (left / 1000L) + 1;
+                long min = sec / 60;
+                long remSec = sec % 60;
+                String timeStr = min > 0 ? min + " мин. " + remSec + " сек." : remSec + " сек.";
+                p.sendMessage(color("&#FBBD08&lFlowerWorld &8» &cРулетка на перезарядке! Подождите ещё &e" + timeStr));
+                p.sendTitle(color("&c&lПЕРЕЗАРЯДКА"), color("&7Подождите ещё &e" + timeStr), 0, 35, 10);
+                return;
+            }
+        }
+        cooldowns.put(p.getUniqueId(), System.currentTimeMillis());
+
         BlockData bd = top.getBlockData();
         Location loc = base.getLocation();
         List<Vector3f> offs = new ArrayList<>();
@@ -74,7 +91,7 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
             offs.add(new Vector3f(b.getX() - base.getX(), b.getY() - base.getY(), b.getZ() - base.getZ()));
             b.setType(Material.AIR);
         }
-        launch(e.getPlayer(), loc, bd, offs);
+        launch(p, loc, bd, offs);
     }
 
     private void launch(Player p, Location loc, BlockData bd, List<Vector3f> offs) {
