@@ -1,0 +1,8 @@
+name: BlockRoulette
+version: 1.0
+main: ru.flowerworld.totemroulette.TotemRoulettePlugin
+api-version: '1.21'
+commands:
+  blockroulette:
+    description: Reload config
+    permission: blockroulette.admin
