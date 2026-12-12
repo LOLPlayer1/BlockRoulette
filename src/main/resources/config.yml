@@ -62,3 +62,4 @@ prizes:
     name: "&#FFFFFF&lПривилегия PEGAS"
     lore: ["&7Джекпот сервера", "&8flowerworld.fun"]
     commands: ["lp user %player% parent add pegas"]
+
