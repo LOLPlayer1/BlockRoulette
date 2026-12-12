@@ -1,65 +1,57 @@
 settings:
-  gui-title: "&#FBBD08&lРулетка FlowerWorld"
   announce-rare: true
   lift-height: 5.0
   flight-ticks: 40
   blacklisted-blocks: [DIRT, GRASS_BLOCK, COBBLESTONE, STONE, SAND, GRAVEL, OAK_PLANKS]
+  # Порядок донатов от самого низкого к самому высокому
+  donate-order: [bunny, tiger, hydra, cobra, pegas, dragon, bull, dmoder, dadmin, downer]
 
 prizes:
   riliks_100:
     chance: 40
     rare: false
-    material: GOLD_NUGGET
-    name: "&e100 Риликов"
-    lore: ["&7Валюта магазина", "&8mc.flowerworld.fun"]
+    donate-group: ""
+    name: "&e&l100 РИЛИКОВ"
     commands: ["p give %player% 100"]
   bunny:
     chance: 20
     rare: false
-    material: RABBIT_FOOT
-    name: "&#FF69B4Привилегия BUNNY"
-    lore: ["&7Навсегда", "&8flowerworld.fun"]
+    donate-group: "bunny"
+    name: "&#FF69B4&lПРИВИЛЕГИЯ BUNNY"
     commands: ["lp user %player% parent add bunny"]
   riliks_1000:
     chance: 15
     rare: false
-    material: SUNFLOWER
-    name: "&e1000 Риликов"
-    lore: ["&7Валюта магазина", "&8mc.flowerworld.fun"]
+    donate-group: ""
+    name: "&e&l1000 РИЛИКОВ"
     commands: ["p give %player% 1000"]
   tiger:
     chance: 10
     rare: false
-    material: BLAZE_POWDER
-    name: "&#FF8C00Привилегия TIGER"
-    lore: ["&7Навсегда", "&8flowerworld.fun"]
+    donate-group: "tiger"
+    name: "&#FF8C00&lПРИВИЛЕГИЯ TIGER"
     commands: ["lp user %player% parent add tiger"]
   hydra:
     chance: 7
     rare: false
-    material: HEART_OF_THE_SEA
-    name: "&#00E5FFПривилегия HYDRA"
-    lore: ["&7Навсегда", "&8flowerworld.fun"]
+    donate-group: "hydra"
+    name: "&#00E5FF&lПРИВИЛЕГИЯ HYDRA"
     commands: ["lp user %player% parent add hydra"]
   cobra:
     chance: 4
     rare: true
-    material: EMERALD
-    name: "&#00FF7FПривилегия COBRA"
-    lore: ["&7Навсегда", "&8flowerworld.fun"]
+    donate-group: "cobra"
+    name: "&#00FF7F&lПРИВИЛЕГИЯ COBRA"
     commands: ["lp user %player% parent add cobra"]
   riliks_5000:
     chance: 3
     rare: true
-    material: GOLD_BLOCK
-    name: "&#FBBD08&l5000 Риликов"
-    lore: ["&7Крупный приз", "&8mc.flowerworld.fun"]
+    donate-group: ""
+    name: "&#FBBD08&l5000 РИЛИКОВ"
     commands: ["p give %player% 5000"]
   pegas:
     chance: 1
     rare: true
-    material: FEATHER
-    name: "&#FFFFFF&lПривилегия PEGAS"
-    lore: ["&7Джекпот сервера", "&8flowerworld.fun"]
+    donate-group: "pegas"
+    name: "&#FFFFFF&lПРИВИЛЕГИЯ PEGAS"
     commands: ["lp user %player% parent add pegas"]
-
