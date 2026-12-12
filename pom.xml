@@ -2,7 +2,6 @@
          xmlns:xsi="http://w3.org"
          xsi:schemaLocation="http://apache.org http://apache.org">
     <modelVersion>4.0.0</modelVersion>
-
     <groupId>ru.flowerworld</groupId>
     <artifactId>BlockRoulette</artifactId>
     <version>1.0</version>
@@ -28,14 +27,4 @@
             <scope>provided</scope>
         </dependency>
     </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.4.1</version>
-            </plugin>
-        </plugins>
-    </build>
 </project>
