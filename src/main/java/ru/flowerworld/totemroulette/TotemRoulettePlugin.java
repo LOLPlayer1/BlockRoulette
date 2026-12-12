@@ -72,10 +72,10 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
         if (mid.getType() != t || base.getType() != t) return;
 
         List<Block> st = new ArrayList<>();
-        if (base.getRelative(-1, 0, 0).getType() == t && base.getRelative(1, 0, 0).getType() == t) {
-            st.addAll(Arrays.asList(top, mid, base, base.getRelative(-1, 0, 0), base.getRelative(1, 0, 0)));
-        } else if (base.getRelative(0, 0, -1).getType() == t && base.getRelative(0, 0, 1).getType() == t) {
-            st.addAll(Arrays.asList(top, mid, base, base.getRelative(0, 0, -1), base.getRelative(0, 0, 1)));
+        if (mid.getRelative(-1, 0, 0).getType() == t && mid.getRelative(1, 0, 0).getType() == t) {
+            st.addAll(Arrays.asList(top, mid, base, mid.getRelative(-1, 0, 0), mid.getRelative(1, 0, 0)));
+        } else if (mid.getRelative(0, 0, -1).getType() == t && mid.getRelative(0, 0, 1).getType() == t) {
+            st.addAll(Arrays.asList(top, mid, base, mid.getRelative(0, 0, -1), mid.getRelative(0, 0, 1)));
         } else return;
 
         BlockData bd = top.getBlockData();
@@ -199,3 +199,4 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
 
     private record Prize(int chance, boolean rare, ItemStack item, List<String> cmds) {}
 }
+
