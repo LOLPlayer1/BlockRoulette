@@ -69,7 +69,7 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
         } else return;
 
         Player p = e.getPlayer();
-        long cdSec = getConfig().getLong("settings.cooldown-seconds", 300);
+        long cdSec = getConfig().getLong("settings.cooldown-seconds", 500);
         if (cdSec > 0 && cooldowns.containsKey(p.getUniqueId())) {
             long left = (cooldowns.get(p.getUniqueId()) + cdSec * 1000L) - System.currentTimeMillis();
             if (left > 0) {
@@ -207,6 +207,9 @@ public class TotemRoulettePlugin extends JavaPlugin implements Listener {
     }
 
     private String color(String t) {
+        if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            t = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, t);
+        }
         Matcher m = HEX.matcher(t);
         StringBuilder b = new StringBuilder();
         while (m.find()) m.appendReplacement(b, net.md_5.bungee.api.ChatColor.of("#" + m.group(1)).toString());
