@@ -1,56 +1,38 @@
 settings:
-  cooldown-seconds: 300
+  cooldown-seconds: 500
   announce-rare: true
   lift-height: 5.0
   flight-ticks: 40
   blacklisted-blocks: []
-  donate-order: [bunny, tiger, hydra, cobra, pegas, dragon, bull, dmoder, dadmin, downer]
+  donate-order: [pegas, dragon, bull, dmoder, dadmin, downer]
 
 prizes:
+  diamonds_64:
+    chance: 45
+    rare: false
+    donate-group: ""
+    name: "&#00E5FF&l64 АЛМАЗА"
+    commands: ["minecraft:give %player% diamond 64"]
   riliks_100:
-    chance: 40
+    chance: 35
     rare: false
     donate-group: ""
-    name: "&e&l100 РИЛИКОВ"
+    name: "&e&l100 &f%rwapi_riliks%&6"
     commands: ["p give %player% 100"]
-  bunny:
-    chance: 20
-    rare: false
-    donate-group: "bunny"
-    name: "&#FF69B4&lПРИВИЛЕГИЯ BUNNY"
-    commands: ["lp user %player% parent add bunny"]
   riliks_1000:
-    chance: 15
+    chance: 14
     rare: false
     donate-group: ""
-    name: "&e&l1000 РИЛИКОВ"
+    name: "&e&l1000 &f%rwapi_riliks%&6"
     commands: ["p give %player% 1000"]
-  tiger:
-    chance: 10
-    rare: false
-    donate-group: "tiger"
-    name: "&#FF8C00&lПРИВИЛЕГИЯ TIGER"
-    commands: ["lp user %player% parent add tiger"]
-  hydra:
-    chance: 7
-    rare: false
-    donate-group: "hydra"
-    name: "&#00E5FF&lПРИВИЛЕГИЯ HYDRA"
-    commands: ["lp user %player% parent add hydra"]
-  cobra:
-    chance: 4
-    rare: true
-    donate-group: "cobra"
-    name: "&#00FF7F&lПРИВИЛЕГИЯ COBRA"
-    commands: ["lp user %player% parent add cobra"]
-  riliks_5000:
-    chance: 3
+  riliks_2500:
+    chance: 5
     rare: true
     donate-group: ""
-    name: "&#FBBD08&l5000 РИЛИКОВ"
-    commands: ["p give %player% 5000"]
+    name: "&#FBBD08&l2500 &f%rwapi_riliks%&6"
+    commands: ["p give %player% 2500"]
   pegas:
-    chance: 1
+    chance: 5
     rare: true
     donate-group: "pegas"
     name: "&#FFFFFF&lПРИВИЛЕГИЯ PEGAS"
